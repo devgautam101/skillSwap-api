@@ -1,0 +1,34 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "db:up": "goose up",
+    "db:down": "goose down",
+    "db:status": "goose status",
+    "db:reset": "goose reset",
+    "db:create": "goose create",
+    "sqlc:gen": "sqlc generate",
+    "sqlc:verify": "sqlc vet",
+    "dev": "go run ./cmd/api",
+    "dev:watch": "air",
+    "build": "go build -o ./bin/api ./cmd/api",
+    "start": "./bin/api",
+    "setup": "pnpm db:up && pnpm sqlc:gen",
+    "dev:full": "pnpm db:up && pnpm sqlc:gen && pnpm dev",
+    "test": "go test ./..."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.24.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@11.24.0",
+  "type": "module"
+}

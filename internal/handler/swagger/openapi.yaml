@@ -1,0 +1,1294 @@
+openapi: 3.0.3
+info:
+  title: SkillSwap API
+  version: 1.0.0
+  description: API reference for manual testing. Protected routes use a bearer access token.
+servers:
+  - url: /
+    description: Current API server
+security:
+  - bearerAuth: []
+tags:
+  - name: Health
+  - name: Authentication
+  - name: Profiles
+  - name: Skills
+  - name: Posts
+  - name: Feed and matches
+  - name: Wallet, requests, and ratings
+  - name: Admin
+  - name: Media
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Check database and object-storage health
+      security: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "503":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/media/{key}:
+    get:
+      tags: [Media]
+      summary: Stream an uploaded image
+      description: The key is the slash-separated object key returned by an upload. Swagger UI may require encoding reserved characters.
+      security: []
+      parameters:
+        - name: key
+          in: path
+          required: true
+          allowReserved: true
+          description: Object key, including any folder segments.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Image bytes
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/check-availability:
+    get:
+      tags: [Authentication]
+      summary: Check email or username availability
+      security: []
+      parameters:
+        - name: email
+          in: query
+          schema:
+            type: string
+            format: email
+        - name: username
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register an account and send an email verification code
+      security: []
+      requestBody:
+        $ref: "#/components/requestBodies/Register"
+      responses:
+        "201":
+          $ref: "#/components/responses/Created"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/resend-otp:
+    post:
+      tags: [Authentication]
+      summary: Resend an email verification or password reset code
+      security: []
+      requestBody:
+        $ref: "#/components/requestBodies/ResendOTP"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/auth/verify-email:
+    post:
+      tags: [Authentication]
+      summary: Verify an email address using its one-time code
+      security: []
+      requestBody:
+        $ref: "#/components/requestBodies/VerifyEmail"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/login:
+    post:
+      tags: [Authentication]
+      summary: Sign in and issue access and refresh tokens
+      security: []
+      requestBody:
+        $ref: "#/components/requestBodies/Login"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/refresh:
+    post:
+      tags: [Authentication]
+      summary: Rotate a refresh token
+      security: []
+      requestBody:
+        $ref: "#/components/requestBodies/Refresh"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/forgot-password:
+    post:
+      tags: [Authentication]
+      summary: Request a password reset code
+      security: []
+      requestBody:
+        $ref: "#/components/requestBodies/ForgotPassword"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/auth/reset-password:
+    post:
+      tags: [Authentication]
+      summary: Reset a password using its one-time code
+      security: []
+      requestBody:
+        $ref: "#/components/requestBodies/ResetPassword"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Revoke the supplied refresh token
+      requestBody:
+        $ref: "#/components/requestBodies/Logout"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/logout-all:
+    post:
+      tags: [Authentication]
+      summary: Revoke all refresh tokens for the current account
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/change-password:
+    post:
+      tags: [Authentication]
+      summary: Change the current password and revoke sessions
+      requestBody:
+        $ref: "#/components/requestBodies/ChangePassword"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/auth/account:
+    delete:
+      tags: [Authentication]
+      summary: Request deletion of the current account
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/me:
+    get:
+      tags: [Profiles]
+      summary: Get the current user's profile
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "401":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Profiles]
+      summary: Update the current user's profile
+      requestBody:
+        $ref: "#/components/requestBodies/UpdateProfile"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/me/avatar:
+    put:
+      tags: [Profiles]
+      summary: Upload or replace the current user's avatar
+      requestBody:
+        $ref: "#/components/requestBodies/AvatarUpload"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "413":
+          $ref: "#/components/responses/Error"
+    get:
+      tags: [Profiles]
+      summary: Get the current user's avatar URL
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+    delete:
+      tags: [Profiles]
+      summary: Delete the current user's avatar
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/users/{id}:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    get:
+      tags: [Profiles]
+      summary: Get a public user profile
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/skills/categories:
+    get:
+      tags: [Skills]
+      summary: List skill categories and supported skill levels
+      security: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/skills/autocomplete:
+    get:
+      tags: [Skills]
+      summary: Search the skill catalog
+      security: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/skills/suggest:
+    post:
+      tags: [Skills]
+      summary: Submit a skill suggestion
+      requestBody:
+        $ref: "#/components/requestBodies/SuggestSkill"
+      responses:
+        "201":
+          $ref: "#/components/responses/Created"
+
+  /api/v1/me/skills/form:
+    get:
+      tags: [Skills]
+      summary: Get the current user's skill form data
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/me/skills/offered:
+    put:
+      tags: [Skills]
+      summary: Add or update an offered skill
+      requestBody:
+        $ref: "#/components/requestBodies/OfferedSkill"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/me/skills/offered/{skillId}:
+    parameters:
+      - $ref: "#/components/parameters/SkillID"
+    delete:
+      tags: [Skills]
+      summary: Remove an offered skill
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/me/skills/wanted:
+    put:
+      tags: [Skills]
+      summary: Add or update a wanted skill
+      requestBody:
+        $ref: "#/components/requestBodies/WantedSkill"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/me/skills/wanted/{skillId}:
+    parameters:
+      - $ref: "#/components/parameters/SkillID"
+    delete:
+      tags: [Skills]
+      summary: Remove a wanted skill
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/posts:
+    post:
+      tags: [Posts]
+      summary: Create a post with optional images
+      requestBody:
+        $ref: "#/components/requestBodies/CreatePost"
+      responses:
+        "201":
+          $ref: "#/components/responses/Created"
+
+  /api/v1/posts/search:
+    get:
+      tags: [Posts]
+      summary: Search posts
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - $ref: "#/components/parameters/Limit50"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/users/{id}/posts:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    get:
+      tags: [Posts]
+      summary: List posts by user
+      parameters:
+        - $ref: "#/components/parameters/Limit50"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/posts/{id}/likes:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    get:
+      tags: [Posts]
+      summary: List users who liked a post
+      parameters:
+        - $ref: "#/components/parameters/Limit50"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/posts/{id}/images:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    post:
+      tags: [Posts]
+      summary: Add images to a post
+      requestBody:
+        $ref: "#/components/requestBodies/ImagesUpload"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "413":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/posts/{id}/images/{imageId}:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+      - $ref: "#/components/parameters/ImageID"
+    delete:
+      tags: [Posts]
+      summary: Delete an image from a post
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/posts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    get:
+      tags: [Posts]
+      summary: Get a post by ID
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+    patch:
+      tags: [Posts]
+      summary: Update a post description
+      requestBody:
+        $ref: "#/components/requestBodies/UpdatePost"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+    delete:
+      tags: [Posts]
+      summary: Archive a post
+      parameters:
+        - name: purge_media
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/posts/{id}/like:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    post:
+      tags: [Posts]
+      summary: Like a post
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+    delete:
+      tags: [Posts]
+      summary: Unlike a post
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/feed:
+    get:
+      tags: [Feed and matches]
+      summary: Get a ranked feed page
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            maxLength: 256
+        - $ref: "#/components/parameters/Limit50"
+        - name: skill_id
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [offer, request]
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/matches:
+    get:
+      tags: [Feed and matches]
+      summary: Get mutual skill matches
+      parameters:
+        - $ref: "#/components/parameters/Limit50"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/wallet:
+    get:
+      tags: [Wallet, requests, and ratings]
+      summary: Get the current user's wallet
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/wallet/transactions:
+    get:
+      tags: [Wallet, requests, and ratings]
+      summary: List wallet transactions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 25
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/requests:
+    post:
+      tags: [Wallet, requests, and ratings]
+      summary: Create a skill request
+      requestBody:
+        $ref: "#/components/requestBodies/CreateRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/Created"
+
+  /api/v1/requests/mine:
+    get:
+      tags: [Wallet, requests, and ratings]
+      summary: List requests created by the current user
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/requests/teaching:
+    get:
+      tags: [Wallet, requests, and ratings]
+      summary: List requests accepted by the current user as provider
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/requests/open:
+    get:
+      tags: [Wallet, requests, and ratings]
+      summary: Find open requests for skills the current user offers
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/requests/{id}/candidates:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    get:
+      tags: [Wallet, requests, and ratings]
+      summary: List candidates for an open request
+      parameters:
+        - $ref: "#/components/parameters/Limit50"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/requests/{id}/accept:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    post:
+      tags: [Wallet, requests, and ratings]
+      summary: Accept a request as its provider
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/requests/{id}/complete:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    post:
+      tags: [Wallet, requests, and ratings]
+      summary: Complete a matched request as its requester
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/requests/{id}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    post:
+      tags: [Wallet, requests, and ratings]
+      summary: Cancel an eligible request
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/ratings:
+    post:
+      tags: [Wallet, requests, and ratings]
+      summary: Rate a completed skill session
+      requestBody:
+        $ref: "#/components/requestBodies/CreateRating"
+      responses:
+        "201":
+          $ref: "#/components/responses/Created"
+
+  /api/v1/ratings/pending:
+    get:
+      tags: [Wallet, requests, and ratings]
+      summary: List completed sessions awaiting the current user's rating
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/users/{id}/reviews:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    get:
+      tags: [Wallet, requests, and ratings]
+      summary: List reviews for a user
+      parameters:
+        - $ref: "#/components/parameters/Limit50"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/admin/stats:
+    get:
+      tags: [Admin]
+      summary: Get admin dashboard statistics
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/admin/users:
+    get:
+      tags: [Admin]
+      summary: Search and list users
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/admin/users/{id}:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    get:
+      tags: [Admin]
+      summary: Get detailed account information
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [Admin]
+      summary: Update a user's role, status, verification, or profile fields
+      requestBody:
+        $ref: "#/components/requestBodies/AdminUpdateUser"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Admin]
+      summary: Delete a user and remove their stored media
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/admin/users/{id}/credits:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    post:
+      tags: [Admin]
+      summary: Adjust a user's credit balance
+      requestBody:
+        $ref: "#/components/requestBodies/AdminAdjustCredits"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/admin/skills:
+    get:
+      tags: [Admin]
+      summary: List skill approval and usage statistics
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/admin/categories:
+    post:
+      tags: [Admin]
+      summary: Create a skill category
+      requestBody:
+        $ref: "#/components/requestBodies/AdminCreateCategory"
+      responses:
+        "201":
+          $ref: "#/components/responses/Created"
+        "409":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/admin/skills/{id}/approve:
+    parameters:
+      - $ref: "#/components/parameters/SkillPathID"
+    patch:
+      tags: [Admin]
+      summary: Approve a skill suggestion
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/admin/skills/{id}:
+    parameters:
+      - $ref: "#/components/parameters/SkillPathID"
+    delete:
+      tags: [Admin]
+      summary: Reject and delete a pending skill suggestion
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/admin/posts:
+    get:
+      tags: [Admin]
+      summary: List posts for moderation
+      parameters:
+        - $ref: "#/components/parameters/Limit100"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/admin/posts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/UUID"
+    delete:
+      tags: [Admin]
+      summary: Remove a post
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/admin/leaderboard:
+    get:
+      tags: [Admin]
+      summary: Get teacher and learner leaderboards
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+  /api/v1/admin/audit-logs:
+    get:
+      tags: [Admin]
+      summary: List admin audit events
+      parameters:
+        - $ref: "#/components/parameters/Limit100"
+        - $ref: "#/components/parameters/Offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    UUID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SkillID:
+      name: skillId
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    SkillPathID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    ImageID:
+      name: imageId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Limit50:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+    Limit100:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+    Offset:
+      name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+  requestBodies:
+    Register:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RegisterRequest"
+    ResendOTP:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResendOTPRequest"
+    VerifyEmail:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/VerifyEmailRequest"
+    Login:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/LoginRequest"
+    Refresh:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RefreshRequest"
+    ForgotPassword:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ForgotPasswordRequest"
+    ResetPassword:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ResetPasswordRequest"
+    Logout:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/LogoutRequest"
+    ChangePassword:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ChangePasswordRequest"
+    UpdateProfile:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/UpdateProfileRequest"
+    AvatarUpload:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [avatar]
+            properties:
+              avatar:
+                type: string
+                format: binary
+    SuggestSkill:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SuggestSkillRequest"
+    OfferedSkill:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/OfferedSkillRequest"
+    WantedSkill:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/WantedSkillRequest"
+    CreatePost:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: "#/components/schemas/CreatePostRequest"
+    ImagesUpload:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [images]
+            properties:
+              images:
+                type: array
+                items:
+                  type: string
+                  format: binary
+    UpdatePost:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/UpdatePostRequest"
+    CreateRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CreateRequest"
+    CreateRating:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CreateRatingRequest"
+    AdminUpdateUser:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/AdminUpdateUserRequest"
+    AdminAdjustCredits:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/AdminAdjustCreditsRequest"
+    AdminCreateCategory:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/AdminCreateCategoryRequest"
+  responses:
+    Success:
+      description: Request succeeded
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiResponse"
+    Created:
+      description: Resource created
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiResponse"
+    Error:
+      description: Request failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data: {}
+        meta:
+          type: object
+          properties:
+            limit:
+              type: integer
+            offset:
+              type: integer
+            next_cursor:
+              type: string
+            has_more:
+              type: boolean
+        timestamp:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            fields:
+              type: object
+              additionalProperties:
+                type: string
+        timestamp:
+          type: string
+          format: date-time
+    RegisterRequest:
+      type: object
+      required: [email, username, full_name, password]
+      properties:
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        full_name:
+          type: string
+        password:
+          type: string
+          format: password
+    ResendOTPRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+        purpose:
+          type: string
+          enum: [email_verification, password_reset]
+    VerifyEmailRequest:
+      type: object
+      required: [email, otp]
+      properties:
+        email:
+          type: string
+          format: email
+        otp:
+          type: string
+          pattern: "^[0-9]{6}$"
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    RefreshRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+    ResetPasswordRequest:
+      type: object
+      required: [email, otp, new_password]
+      properties:
+        email:
+          type: string
+          format: email
+        otp:
+          type: string
+        new_password:
+          type: string
+          format: password
+    LogoutRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+    ChangePasswordRequest:
+      type: object
+      required: [current_password, new_password]
+      properties:
+        current_password:
+          type: string
+          format: password
+        new_password:
+          type: string
+          format: password
+    UpdateProfileRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+        bio:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+        timezone:
+          type: string
+    SuggestSkillRequest:
+      type: object
+      required: [category_id, name]
+      properties:
+        category_id:
+          type: integer
+        name:
+          type: string
+    OfferedSkillRequest:
+      type: object
+      required: [skill_id, level]
+      properties:
+        skill_id:
+          type: integer
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced, expert]
+        years_experience:
+          type: integer
+          minimum: 0
+          maximum: 80
+        description:
+          type: string
+    WantedSkillRequest:
+      type: object
+      required: [skill_id]
+      properties:
+        skill_id:
+          type: integer
+        note:
+          type: string
+    CreatePostRequest:
+      type: object
+      required: [skill_id, type, description]
+      properties:
+        skill_id:
+          type: integer
+        type:
+          type: string
+          enum: [offer, request]
+        description:
+          type: string
+        images:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: binary
+    UpdatePostRequest:
+      type: object
+      required: [description]
+      properties:
+        description:
+          type: string
+    CreateRequest:
+      type: object
+      required: [skill_id]
+      properties:
+        skill_id:
+          type: integer
+        post_id:
+          type: string
+          format: uuid
+        message:
+          type: string
+    CreateRatingRequest:
+      type: object
+      required: [request_id, ratee_id, score]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        ratee_id:
+          type: string
+          format: uuid
+        score:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+    AdminUpdateUserRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, admin]
+        status:
+          type: string
+        is_email_verified:
+          type: boolean
+        full_name:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+    AdminCreateCategoryRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+    AdminAdjustCreditsRequest:
+      type: object
+      required: [delta, note]
+      properties:
+        delta:
+          type: integer
+          minimum: -1000
+          maximum: 1000
+          not:
+            enum: [0]
+        note:
+          type: string
