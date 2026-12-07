@@ -26,7 +26,7 @@ ENV APP_ENV=production \
     PORT=8080
 
 USER app
-EXPOSE 8080
+EXPOSE 7080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD wget -q -O /dev/null "http://127.0.0.1:${PORT:-8080}/health" || exit 1
